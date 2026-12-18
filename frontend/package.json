@@ -1,0 +1,21 @@
+{
+  "name": "phd-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PhD · 博士修行资源站前端 MVP（Vue 3 + Vite，mock API）",
+  "scripts": {
+    "dev": "vite --configLoader native",
+    "build": "vite build --configLoader native",
+    "preview": "vite preview --configLoader native",
+    "generate:data": "node scripts/parse-readme.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.1.0"
+  }
+}
