@@ -1,43 +1,38 @@
 /**
- * Homepage topic definitions.
+ * Independent topic definitions.
  *
- * Topics are a read-only grouping layer on top of the original README
- * categories. An article keeps its original category and taxonomy node; it can
- * simply also appear in a topic when its originalCategory matches one of the
- * names below. Topics 1 and 2 are intentionally empty until their source
- * content is provided.
+ * Topics are a separate classification system from taxonomy columns. A resource
+ * belongs to exactly one side: either a category leaf (scope: 'category') or a
+ * topic (scope: 'topic'). Topics start empty and only contain resources that
+ * were explicitly submitted to them.
  */
 export const TOPICS = [
   {
-    id: 'top-conferences',
-    slug: 'top-conferences',
-    name: '顶会那些事儿',
-    description: '论文投稿、审稿与顶会经验，内容整理中。',
-    icon: '🏛️',
-    originalCategories: [],
+    id: 'academic-guide',
+    slug: 'academic-guide',
+    name: '我的学业引路人',
+    description: '记录求学路上给予我们指引的老师、师兄师姐与同行者。',
+    icon: '🧭',
   },
   {
-    id: 'recruitment',
-    slug: 'recruitment',
-    name: '硕博招贤榜',
-    description: '硕士、博士招生与招贤信息，内容整理中。',
-    icon: '📢',
-    originalCategories: [],
+    id: 'arena-companion',
+    slug: 'arena-companion',
+    name: '赛场同行',
+    description: '赛场并肩、共同成长的伙伴与他们身上的故事。',
+    icon: '🏁',
   },
   {
-    id: 'scholar-stories',
-    slug: 'scholar-stories',
-    name: '学术大咖故事汇',
-    description: '科研人物的成长经历与治学故事。',
-    icon: '🏆',
-    originalCategories: ['科研故事'],
+    id: 'emotion-zone',
+    slug: 'emotion-zone',
+    name: '情感专区',
+    description: '记录读博与科研生活中的情感体验与陪伴。',
+    icon: '💌',
   },
   {
-    id: 'research-gossip',
-    slug: 'research-gossip',
-    name: '科研吃瓜社',
-    description: '学术圈里的那些人和事。',
-    icon: '🍉',
-    originalCategories: ['海里游荡', '叫兽'],
+    id: 'pet-stories',
+    slug: 'pet-stories',
+    name: '宠物奇缘',
+    description: '分享科研人与宠物相遇相伴的温暖故事。',
+    icon: '🐾',
   },
 ]

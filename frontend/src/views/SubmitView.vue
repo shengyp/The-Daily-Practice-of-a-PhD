@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
+import { TOPICS } from '@/data/topics'
 import { useAuth } from '@/composables/useAuth'
 import { useToast } from '@/composables/useToast'
 
@@ -30,9 +31,11 @@ const form = reactive({
   url: '',
   source: '',
   reason: '',
+  scope: 'category',
   rootId: '',
   smallId: '',
   thirdId: '',
+  topicSlug: '',
   resourceType: 'article',
   cover: '',
   anonymous: false,
@@ -67,6 +70,16 @@ const coverInput = ref(null)
 const coverProcessing = ref(false)
 const isVideo = computed(() => form.resourceType === 'video')
 const isAdminUser = computed(() => currentUser.value?.role === 'admin')
+const isTopicScope = computed(() => form.scope === 'topic')
+const selectedTopic = computed(
+  () => TOPICS.find((topic) => topic.slug === form.topicSlug) || null,
+)
+const selectedTargetLabel = computed(() => {
+  if (isTopicScope.value) {
+    return selectedTopic.value ? `专题 / ${selectedTopic.value.name}` : ''
+  }
+  return selectedPath.value.join(' / ')
+})
 
 const selectedRoot = computed(() => tree.value.find((item) => item.id === form.rootId) || null)
 const smallOptions = computed(() => selectedRoot.value?.children || [])
@@ -116,6 +129,12 @@ async function loadTree() {
 }
 
 async function prefillFromQuery() {
+  const topicSlug = typeof route.query.topic === 'string' ? route.query.topic : ''
+  if (topicSlug && TOPICS.some((topic) => topic.slug === topicSlug)) {
+    form.scope = 'topic'
+    form.topicSlug = topicSlug
+    return
+  }
   const nodeId = typeof route.query.nodeId === 'string' ? route.query.nodeId : ''
   if (!nodeId) return
   try {
@@ -126,6 +145,18 @@ async function prefillFromQuery() {
     if (ids[2]) form.thirdId = ids[2]
   } catch (error) {
     // Prefill is a convenience — ignore unknown node ids and let the user pick.
+  }
+}
+
+function onScopeChange() {
+  errors.category = ''
+  touched.category = false
+  if (form.scope === 'topic') {
+    form.rootId = ''
+    form.smallId = ''
+    form.thirdId = ''
+  } else {
+    form.topicSlug = ''
   }
 }
 
@@ -189,7 +220,9 @@ function validateReason() {
 }
 
 function validateCategory(showAll = true) {
-  if (!form.rootId) {
+  if (form.scope === 'topic') {
+    errors.category = form.topicSlug ? '' : '请选择专题'
+  } else if (!form.rootId) {
     errors.category = '请选择大类栏目'
   } else if (!form.smallId) {
     errors.category = '请选择小类栏目'
@@ -323,14 +356,18 @@ async function submit() {
   touched.resourceType = true
   touched.cover = true
   if (!validateAll()) return
-  const nodeId = readNodeId()
-  if (!nodeId) return
+  const scope = form.scope
+  const nodeId = scope === 'category' ? readNodeId() : ''
+  if (scope === 'category' && !nodeId) return
+  if (scope === 'topic' && !selectedTopic.value) return
   submitting.value = true
   try {
     await api.submissions.create({
       title: form.title.trim(),
       url: form.url.trim(),
+      scope,
       nodeId,
+      topicSlug: scope === 'topic' ? form.topicSlug : '',
       source: form.source.trim(),
       reason: form.reason.trim(),
       resourceType: form.resourceType,
@@ -372,7 +409,7 @@ onMounted(loadTree)
           <span class="eyebrow">投稿推荐</span>
           <h1 class="page-title">推荐一份值得看的资源</h1>
           <p class="submit-sub">
-            把你读到的好文章、好视频分享给更多人。提交后由管理员审核，通过后会并入对应栏目的资源列表。
+            把你读到的好文章、好视频分享给更多人。提交后由管理员审核，通过后会并入对应栏目或专题的资源列表。
           </p>
         </div>
         <div class="submit-user" v-if="currentUser">
@@ -528,95 +565,142 @@ onMounted(loadTree)
           <div class="form-section-title second">
             <span class="form-section-index">02</span>
             <div>
-              <h2>投放栏目</h2>
-              <p>按「大类 → 小类 → 第三级」选择，无第三级的小类即为最终栏目。</p>
+              <h2>投放位置</h2>
+              <p>栏目与专题二选一。栏目按「大类 → 小类 → 第三级」选择，无第三级的小类即为最终栏目。</p>
             </div>
           </div>
 
-          <div v-if="treeError" class="notice notice-danger form-alert" role="alert">
-            <span aria-hidden="true">⚠️</span>
-            <span>{{ treeError }}</span>
-            <button type="button" class="btn btn-sm" @click="loadTree">重试</button>
-          </div>
-
-          <div v-else-if="treeLoading" class="cascade-skeleton" aria-hidden="true">
-            <div v-for="index in 3" :key="index" class="cascade-skeleton-item">
-              <div class="skeleton skeleton-line-sm"></div>
-              <div class="skeleton skeleton-input"></div>
+          <div class="field">
+            <span id="submit-scope-label" class="field-label">资源归属 <span class="required-mark" aria-hidden="true">*</span></span>
+            <div class="scope-options" role="radiogroup" aria-labelledby="submit-scope-label">
+              <label class="scope-option" :class="{ active: form.scope === 'category' }">
+                <input
+                  v-model="form.scope"
+                  type="radio"
+                  name="submit-scope"
+                  value="category"
+                  @change="onScopeChange"
+                />
+                <span class="scope-option-label">投放到栏目</span>
+                <small class="scope-option-hint">并入栏目分类树下的文章列表</small>
+              </label>
+              <label class="scope-option" :class="{ active: form.scope === 'topic' }">
+                <input
+                  v-model="form.scope"
+                  type="radio"
+                  name="submit-scope"
+                  value="topic"
+                  @change="onScopeChange"
+                />
+                <span class="scope-option-label">投放到专题</span>
+                <small class="scope-option-hint">独立归档到某个专题，不进入栏目</small>
+              </label>
             </div>
           </div>
 
-          <div v-else class="cascade-grid">
+          <template v-if="!isTopicScope">
+            <div v-if="treeError" class="notice notice-danger form-alert" role="alert">
+              <span aria-hidden="true">⚠️</span>
+              <span>{{ treeError }}</span>
+              <button type="button" class="btn btn-sm" @click="loadTree">重试</button>
+            </div>
+
+            <div v-else-if="treeLoading" class="cascade-skeleton" aria-hidden="true">
+              <div v-for="index in 3" :key="index" class="cascade-skeleton-item">
+                <div class="skeleton skeleton-line-sm"></div>
+                <div class="skeleton skeleton-input"></div>
+              </div>
+            </div>
+
+            <div v-else class="cascade-grid">
+              <div class="field">
+                <label class="field-label" for="submit-root">
+                  大类 <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <select
+                  id="submit-root"
+                  v-model="form.rootId"
+                  class="select"
+                  :class="{ 'is-invalid': touched.category && errors.category && !form.rootId }"
+                  @change="onRootChange"
+                >
+                  <option value="" disabled>请选择大类</option>
+                  <option v-for="root in tree" :key="root.id" :value="root.id">{{ root.name }}</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="submit-small">
+                  小类 <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <select
+                  id="submit-small"
+                  v-model="form.smallId"
+                  class="select"
+                  :class="{ 'is-invalid': touched.category && errors.category && form.rootId && !form.smallId }"
+                  :disabled="!form.rootId"
+                  @change="onSmallChange"
+                >
+                  <option value="" disabled>请选择小类</option>
+                  <option v-for="small in smallOptions" :key="small.id" :value="small.id">
+                    {{ small.name }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="submit-third">第三级</label>
+                <select
+                  id="submit-third"
+                  v-model="form.thirdId"
+                  class="select"
+                  :class="{ 'is-invalid': touched.category && errors.category && smallNeedsThird && !form.thirdId }"
+                  :disabled="!form.smallId || smallIsLeaf"
+                  @change="validateCategory(false)"
+                >
+                  <option value="" disabled>
+                    {{ smallIsLeaf ? '该小类无第三级' : '请选择第三级' }}
+                  </option>
+                  <option v-for="third in thirdOptions" :key="third.id" :value="third.id">
+                    {{ third.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <p v-if="smallIsLeaf" class="cascade-note">
+              <span aria-hidden="true">✓</span>「{{ selectedSmall.name }}」没有第三级，已作为最终投稿栏目。
+            </p>
+            <p v-if="touched.category && errors.category" class="field-error cascade-error">{{ errors.category }}</p>
+          </template>
+
+          <div v-else class="topic-picker">
             <div class="field">
-              <label class="field-label" for="submit-root">
-                大类 <span class="required-mark" aria-hidden="true">*</span>
+              <label class="field-label" for="submit-topic">
+                专题 <span class="required-mark" aria-hidden="true">*</span>
               </label>
               <select
-                id="submit-root"
-                v-model="form.rootId"
+                id="submit-topic"
+                v-model="form.topicSlug"
                 class="select"
-                :class="{ 'is-invalid': touched.category && errors.category && !form.rootId }"
-                @change="onRootChange"
-              >
-                <option value="" disabled>请选择大类</option>
-                <option v-for="root in tree" :key="root.id" :value="root.id">{{ root.name }}</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="submit-small">
-                小类 <span class="required-mark" aria-hidden="true">*</span>
-              </label>
-              <select
-                id="submit-small"
-                v-model="form.smallId"
-                class="select"
-                :class="{ 'is-invalid': touched.category && errors.category && form.rootId && !form.smallId }"
-                :disabled="!form.rootId"
-                @change="onSmallChange"
-              >
-                <option value="" disabled>请选择小类</option>
-                <option v-for="small in smallOptions" :key="small.id" :value="small.id">
-                  {{ small.name }}
-                </option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="submit-third">第三级</label>
-              <select
-                id="submit-third"
-                v-model="form.thirdId"
-                class="select"
-                :class="{ 'is-invalid': touched.category && errors.category && smallNeedsThird && !form.thirdId }"
-                :disabled="!form.smallId || smallIsLeaf"
+                :class="{ 'is-invalid': touched.category && errors.category }"
                 @change="validateCategory(false)"
               >
-                <option value="" disabled>
-                  {{ smallIsLeaf ? '该小类无第三级' : '请选择第三级' }}
-                </option>
-                <option v-for="third in thirdOptions" :key="third.id" :value="third.id">
-                  {{ third.name }}
+                <option value="" disabled>请选择专题</option>
+                <option v-for="topic in TOPICS" :key="topic.slug" :value="topic.slug">
+                  {{ topic.icon }} {{ topic.name }}
                 </option>
               </select>
+              <p v-if="selectedTopic?.description" class="field-hint">{{ selectedTopic.description }}</p>
+              <p v-if="touched.category && errors.category" class="field-error">{{ errors.category }}</p>
             </div>
           </div>
 
-          <p v-if="smallIsLeaf" class="cascade-note">
-            <span aria-hidden="true">✓</span>「{{ selectedSmall.name }}」没有第三级，已作为最终投稿栏目。
-          </p>
-          <p v-if="touched.category && errors.category" class="field-error cascade-error">{{ errors.category }}</p>
-
-          <div v-if="selectedPath.length" class="target-preview">
+          <div v-if="selectedTargetLabel" class="target-preview">
             <span class="target-preview-label">将投稿至</span>
-            <span
-              v-for="(part, index) in selectedPath"
-              :key="`${part}-${index}`"
-              class="target-preview-part"
-            >
-              {{ part }}<span v-if="index < selectedPath.length - 1" class="target-preview-sep">/</span>
-            </span>
-            <span v-if="selectedLeaf && !selectedThird" class="tag tag-success">末级栏目</span>
+            <span class="target-preview-part">{{ selectedTargetLabel }}</span>
+            <span v-if="isTopicScope" class="tag tag-gold">专题</span>
+            <span v-else-if="selectedLeaf && !selectedThird" class="tag tag-success">末级栏目</span>
           </div>
 
           <div class="form-section-title second">
@@ -693,21 +777,21 @@ onMounted(loadTree)
                 <span class="flow-index">1</span>
                 <div>
                   <strong>提交</strong>
-                  <p>填写资源信息并选择最终栏目。</p>
+                  <p>填写资源信息并选择最终栏目或专题。</p>
                 </div>
               </li>
               <li>
                 <span class="flow-index">2</span>
                 <div>
                   <strong>审核</strong>
-                  <p>管理员可通过、调整栏目或驳回并说明原因。</p>
+                  <p>管理员可通过、在同维度内调整栏目或专题，或驳回并说明原因。</p>
                 </div>
               </li>
               <li>
                 <span class="flow-index">3</span>
                 <div>
                   <strong>收录</strong>
-                  <p>通过后资源会出现在对应栏目页，并标注「投稿收录」。</p>
+                  <p>通过后资源会出现在对应栏目页或专题页，并标注「投稿收录」。</p>
                 </div>
               </li>
             </ol>
@@ -719,7 +803,7 @@ onMounted(loadTree)
               <li>优先推荐你真正看过、确实有收获的资源。</li>
               <li>标题尽量与原文一致，避免夸张改写；视频请配一张清晰的封面。</li>
               <li>链接最好是公开可访问的网页，而非需要登录的私有链接。</li>
-              <li>当前为前端演示：投稿记录保存在本机 localStorage，可在「我的投稿」中撤回待审核投稿。</li>
+              <li>投稿记录保存在服务器，可在「我的投稿」中撤回待审核投稿。</li>
             </ul>
           </div>
 
@@ -1366,6 +1450,69 @@ onMounted(loadTree)
 
   .form-actions .btn {
     width: 100%;
+  }
+}
+
+.scope-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scope-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 9px;
+  align-items: center;
+  padding: 11px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.scope-option:hover {
+  border-color: #b9cbe0;
+}
+
+.scope-option.active {
+  border-color: var(--color-primary);
+  background: #f3f8ff;
+  box-shadow: 0 0 0 2px rgba(20, 80, 140, 0.08);
+}
+
+.scope-option input[type='radio'] {
+  grid-row: 1 / span 2;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.scope-option-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.scope-option.active .scope-option-label {
+  color: var(--color-primary-dark);
+}
+
+.scope-option-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+
+.topic-picker {
+  max-width: 520px;
+}
+
+@media (max-width: 640px) {
+  .scope-options {
+    grid-template-columns: 1fr;
   }
 }
 </style>

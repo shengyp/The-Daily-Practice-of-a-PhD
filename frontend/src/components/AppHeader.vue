@@ -241,8 +241,17 @@ onBeforeUnmount(() => {
                   <router-link :to="{ path: '/me', query: { tab: 'subscriptions' } }" class="dropdown-item" role="menuitem" @click="userMenuOpen = false">
                     <span class="dropdown-icon">🔔</span>我的订阅
                   </router-link>
+                  <router-link to="/settings" class="dropdown-item" role="menuitem" @click="userMenuOpen = false">
+                    <span class="dropdown-icon">⚙️</span>设置
+                  </router-link>
                   <router-link v-if="isAdmin" to="/admin/submissions" class="dropdown-item" role="menuitem" @click="userMenuOpen = false">
                     <span class="dropdown-icon">🛠️</span>后台管理
+                  </router-link>
+                  <router-link v-if="isAdmin" to="/admin/categories" class="dropdown-item" role="menuitem" @click="userMenuOpen = false">
+                    <span class="dropdown-icon">🗂️</span>栏目管理
+                  </router-link>
+                  <router-link v-if="isAdmin" to="/admin/edit-logs" class="dropdown-item" role="menuitem" @click="userMenuOpen = false">
+                    <span class="dropdown-icon">📜</span>编辑日志
                   </router-link>
                   <div class="dropdown-divider"></div>
                   <button type="button" class="dropdown-item dropdown-logout" role="menuitem" @click="askLogout">
@@ -395,7 +404,7 @@ onBeforeUnmount(() => {
     <ConfirmDialog
       :open="logoutOpen"
       title="退出登录"
-      message="确定要退出当前账号吗？收藏、投稿与订阅数据会保留在本机，下次登录后继续使用。"
+      message="确定要退出当前账号吗？收藏、投稿与订阅数据保存在服务器，下次登录后继续使用。"
       confirm-text="退出登录"
       tone="danger"
       :loading="loggingOut"

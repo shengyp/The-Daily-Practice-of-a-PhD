@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import CategoryBreadcrumb from './CategoryBreadcrumb.vue'
+import ArticleScope from './ArticleScope.vue'
 import StarButton from './StarButton.vue'
 import SubmitterTag from './SubmitterTag.vue'
 
@@ -9,14 +9,26 @@ const props = defineProps({
   index: { type: Number, default: null },
   // Kept for backwards compatibility; the category breadcrumb is now always shown.
   showNodeLink: { type: Boolean, default: false },
+  selectable: { type: Boolean, default: false },
+  selected: { type: Boolean, default: false },
 })
+
+const emit = defineEmits(['toggle-select'])
 
 const isVideo = computed(() => props.article.resourceType === 'video')
 const typeLabel = computed(() => (isVideo.value ? '视频' : '文章'))
 </script>
 
 <template>
-  <li class="article-row">
+  <li class="article-row" :class="{ 'is-selected': selectable && selected }">
+    <label v-if="selectable" class="row-select" :title="selected ? '取消选择' : '选择这篇资源'">
+      <input
+        type="checkbox"
+        :checked="selected"
+        :aria-label="`选择 ${article.title}`"
+        @change="emit('toggle-select', article.id)"
+      />
+    </label>
     <span v-if="index !== null" class="article-index" aria-hidden="true">
       {{ String(index).padStart(2, '0') }}
     </span>
@@ -54,7 +66,7 @@ const typeLabel = computed(() => (isVideo.value ? '视频' : '文章'))
           :submitter-anonymous="!!article.submitterAnonymous"
           :submitter-clickable="!!article.submitterClickable"
         />
-        <CategoryBreadcrumb :nodes="article.categoryNodes" :node-id="article.nodeId" />
+        <ArticleScope :article="article" />
         <template v-if="article.extras && article.extras.length">
           <a
             v-for="(extra, extraIndex) in article.extras"
@@ -92,6 +104,26 @@ const typeLabel = computed(() => (isVideo.value ? '视频' : '文章'))
 
 .article-row:hover {
   background: var(--color-bg-soft);
+}
+
+.article-row.is-selected {
+  background: var(--color-primary-soft);
+}
+
+.row-select {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding-top: 4px;
+  cursor: pointer;
+}
+
+.row-select input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
 }
 
 .article-index {

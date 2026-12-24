@@ -188,7 +188,9 @@ onBeforeUnmount(() => {
               </div>
               <div class="drawer-account-actions">
                 <router-link to="/me" class="btn btn-sm" @click="handleNavigate">个人主页</router-link>
+                <router-link to="/settings" class="btn btn-sm" @click="handleNavigate">设置</router-link>
                 <router-link v-if="currentUser.role === 'admin'" to="/admin/submissions" class="btn btn-sm" @click="handleNavigate">后台管理</router-link>
+                <router-link v-if="currentUser.role === 'admin'" to="/admin/categories" class="btn btn-sm" @click="handleNavigate">栏目管理</router-link>
                 <button type="button" class="btn btn-sm btn-ghost" @click="handleNavigate(); logout()">退出登录</button>
               </div>
             </template>

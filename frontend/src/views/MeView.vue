@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
+import ArticleScope from '@/components/ArticleScope.vue'
 import CategoryBreadcrumb from '@/components/CategoryBreadcrumb.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import SubmitterTag from '@/components/SubmitterTag.vue'
@@ -280,10 +281,17 @@ async function confirmWithdraw() {
 }
 
 function categoryLinkOf(item) {
+  if (item.scope === 'topic') {
+    return `/topic/${item.finalTopicSlug || item.expectedTopicSlug || ''}`
+  }
   return `/category/${item.finalNodeId || item.expectedNodeId}`
 }
 
 function categoryNameOf(item) {
+  if (item.scope === 'topic') {
+    const name = item.finalTopicName || item.expectedTopicName || item.finalTopicSlug || item.expectedTopicSlug
+    return `专题 / ${name || '专题'}`
+  }
   const path = item.finalPath?.length ? item.finalPath : item.expectedPath || []
   return path.length ? path.join(' / ') : item.finalNodeName || item.expectedNodeName || '未分类'
 }
@@ -361,7 +369,7 @@ onMounted(() => {
           <div class="me-panel-head">
             <div>
               <h2 class="me-panel-title">个人资料</h2>
-              <p class="me-panel-desc">昵称和联系方式用于展示与接收订阅通知，修改后会立即保存到本机。</p>
+              <p class="me-panel-desc">昵称和联系方式用于展示与接收订阅通知，修改后会立即保存到服务器。</p>
             </div>
           </div>
 
@@ -467,7 +475,7 @@ onMounted(() => {
 
               <div class="card profile-side-card profile-danger">
                 <h3 class="profile-side-title">登录状态</h3>
-                <p class="profile-danger-text">当前账号已登录。退出后收藏、订阅与投稿记录仍会保留在本机，下次登录同一账号即可继续使用。</p>
+                <p class="profile-danger-text">当前账号已登录。退出后收藏、订阅与投稿记录仍会保留在服务器，下次登录同一账号即可继续使用。</p>
                 <button type="button" class="btn btn-danger btn-block" @click="logoutConfirmOpen = true">
                   退出登录
                 </button>
@@ -541,7 +549,7 @@ onMounted(() => {
                       :submitter-clickable="!!entry.submitterClickable"
                     />
                     <span v-if="entry.date" class="favorite-date">原文日期 {{ entry.date }}</span>
-                    <CategoryBreadcrumb :nodes="entry.categoryNodes" :node-id="entry.nodeId" />
+                    <ArticleScope :article="entry" />
                   </div>
                   <div class="favorite-added">收藏时间 {{ formatDateTime(entry.addedAt) || '未知' }}</div>
                 </div>
@@ -564,7 +572,7 @@ onMounted(() => {
           <div class="me-panel-head">
             <div>
               <h2 class="me-panel-title">我的投稿</h2>
-              <p class="me-panel-desc">投稿提交后进入待审核状态；管理员通过后会并入所投栏目，并标注「投稿收录」。</p>
+              <p class="me-panel-desc">投稿提交后进入待审核状态；管理员通过后会并入所投栏目或专题，并标注「投稿收录」。</p>
             </div>
             <router-link to="/submit" class="btn btn-sm btn-primary">继续投稿</router-link>
           </div>
@@ -603,7 +611,7 @@ onMounted(() => {
             v-else-if="!submissions.length"
             icon="✍️"
             title="还没有投稿记录"
-            description="读到了一篇值得分享的文章？推荐给大家，管理员审核通过后它就会出现在对应栏目中。"
+            description="读到了一篇值得分享的文章？推荐给大家，管理员审核通过后它就会出现在对应栏目或专题中。"
           >
             <router-link to="/submit" class="btn btn-primary">去投稿推荐</router-link>
           </EmptyState>
@@ -660,17 +668,28 @@ onMounted(() => {
 
                 <div class="submission-meta-grid">
                   <div class="submission-meta-item">
-                    <span class="submission-meta-label">期望分类</span>
+                    <span class="submission-meta-label">
+                      期望{{ item.scope === 'topic' ? '专题' : '分类' }}
+                    </span>
                     <span class="submission-meta-value">
+                      <router-link
+                        v-if="item.scope === 'topic' && item.expectedTopicSlug"
+                        :to="`/topic/${item.expectedTopicSlug}`"
+                        class="submission-category-link"
+                      >
+                        {{ item.expectedLabel || categoryNameOf(item) }}
+                      </router-link>
                       <CategoryBreadcrumb
-                        v-if="(item.expectedPath || []).length"
+                        v-else-if="(item.expectedPath || []).length"
                         :node-id="item.expectedNodeId"
                       />
-                      <template v-else>{{ item.expectedNodeName || '—' }}</template>
+                      <template v-else>{{ item.expectedNodeName || item.expectedTopicName || '—' }}</template>
                     </span>
                   </div>
                   <div v-if="item.status === 'approved'" class="submission-meta-item">
-                    <span class="submission-meta-label">最终分类</span>
+                    <span class="submission-meta-label">
+                      最终{{ item.scope === 'topic' ? '专题' : '分类' }}
+                    </span>
                     <router-link :to="categoryLinkOf(item)" class="submission-meta-value submission-category-link">
                       {{ categoryNameOf(item) }}
                     </router-link>
@@ -698,8 +717,16 @@ onMounted(() => {
 
                 <div v-if="item.status === 'approved'" class="submission-approved">
                   <span aria-hidden="true">✓</span>
-                  <span>已通过审核并并入「{{ item.finalNodeName || item.expectedNodeName || '目标' }}」栏目。</span>
-                  <router-link :to="categoryLinkOf(item)" class="submission-approved-link">去栏目查看 →</router-link>
+                  <span>
+                    已通过审核并并入「{{
+                      item.scope === 'topic'
+                        ? item.finalTopicName || item.expectedTopicName || '目标专题'
+                        : item.finalNodeName || item.expectedNodeName || '目标'
+                    }}」{{ item.scope === 'topic' ? '专题' : '栏目' }}。
+                  </span>
+                  <router-link :to="categoryLinkOf(item)" class="submission-approved-link">
+                    {{ item.scope === 'topic' ? '去专题查看 →' : '去栏目查看 →' }}
+                  </router-link>
                 </div>
 
                 <div v-if="item.status === 'withdrawn'" class="submission-withdrawn">
@@ -730,7 +757,7 @@ onMounted(() => {
         <ConfirmDialog
           :open="logoutConfirmOpen"
           title="退出登录"
-          message="确定要退出当前账号吗？收藏、投稿与订阅记录会保留在本机，下次登录同一账号可继续使用。"
+          message="确定要退出当前账号吗？收藏、投稿与订阅记录会保留在服务器，下次登录同一账号可继续使用。"
           confirm-text="退出登录"
           tone="danger"
           :loading="loggingOut"

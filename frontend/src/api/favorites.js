@@ -20,8 +20,11 @@ export async function list() {
     .map((entry) => {
       const article = findArticleById(entry.articleId)
       if (!article) return null
-      const nodes = getNodePath(article.nodeId)
+      const scope = article.scope === 'topic' ? 'topic' : 'category'
+      const nodes = scope === 'topic' ? [] : article.categoryNodes || getNodePath(article.nodeId)
       const path = nodes.map((item) => item.name)
+      const topicSlug = scope === 'topic' ? article.topicSlug || '' : ''
+      const topicName = scope === 'topic' ? article.topicName || '' : ''
       return {
         articleId: article.id,
         addedAt: entry.addedAt,
@@ -29,11 +32,17 @@ export async function list() {
         url: article.url,
         date: article.date,
         originalCategory: article.originalCategory,
-        nodeId: article.nodeId,
-        nodeName: getNode(article.nodeId)?.name || '',
+        scope,
+        topicSlug,
+        topicName,
+        nodeId: scope === 'topic' ? '' : article.nodeId,
+        nodeName: scope === 'topic' ? '' : getNode(article.nodeId)?.name || '',
         categoryPath: path,
         categoryNodes: nodes,
-        categoryLabel: path.join(' / '),
+        categoryLabel:
+          scope === 'topic'
+            ? `专题 / ${topicName || topicSlug}`
+            : path.join(' / '),
         isSubmission: !!article.isSubmission,
         resourceType: normalizeResourceType(article.resourceType),
         cover: typeof article.cover === 'string' ? article.cover : '',

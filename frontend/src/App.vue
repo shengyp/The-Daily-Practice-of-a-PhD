@@ -5,6 +5,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import AuthModal from '@/components/AuthModal.vue'
 import ToastContainer from '@/components/ToastContainer.vue'
+import SiteTextOverlay from '@/components/SiteTextOverlay.vue'
 
 const route = useRoute()
 const showSiteChrome = computed(() => !route.meta.adminLayout)
@@ -18,6 +19,7 @@ const showSiteChrome = computed(() => !route.meta.adminLayout)
   <AppFooter v-if="showSiteChrome" />
   <AuthModal />
   <ToastContainer />
+  <SiteTextOverlay />
 </template>
 
 <style scoped>

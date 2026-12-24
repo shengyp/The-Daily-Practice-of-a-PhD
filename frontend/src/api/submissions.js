@@ -8,6 +8,7 @@ import {
   wait,
   writeSubmissions,
 } from './mockStore'
+import { TOPICS } from '../data/topics'
 import { getNode, getNodePath, isLeaf } from './taxonomy'
 import { resolveSubmitter } from './users'
 
@@ -62,20 +63,52 @@ function normalizeCover(value, resourceType) {
   return cover
 }
 
+function topicNameOf(slug) {
+  return TOPICS.find((topic) => topic.slug === slug)?.name || ''
+}
+
+function targetLabel(scope, path, nodeName, topicSlug, topicName) {
+  if (scope === 'topic') {
+    if (!topicSlug) return ''
+    return `专题 / ${topicName || topicSlug}`
+  }
+  if (path.length) return path.join(' / ')
+  return nodeName || ''
+}
+
 function decorate(submission, users) {
-  const expectedPath = getNodePath(submission.expectedNodeId).map((item) => item.name)
-  const finalPath = submission.finalNodeId
-    ? getNodePath(submission.finalNodeId).map((item) => item.name)
-    : []
+  const scope = submission.scope === 'topic' ? 'topic' : 'category'
+  const expectedNodeId = scope === 'topic' ? '' : submission.expectedNodeId || ''
+  const finalNodeId = scope === 'topic' ? '' : submission.finalNodeId || ''
+  const expectedTopicSlug = scope === 'topic' ? submission.expectedTopicSlug || '' : ''
+  const finalTopicSlug = scope === 'topic' ? submission.finalTopicSlug || '' : ''
+  const expectedPath = scope === 'topic' ? [] : getNodePath(expectedNodeId).map((item) => item.name)
+  const finalPath =
+    scope === 'topic' || !finalNodeId
+      ? []
+      : getNodePath(finalNodeId).map((item) => item.name)
+  const expectedNodeName = scope === 'topic' ? '' : getNode(expectedNodeId)?.name || ''
+  const finalNodeName = scope === 'topic' ? '' : getNode(finalNodeId)?.name || ''
+  const expectedTopicName = topicNameOf(expectedTopicSlug)
+  const finalTopicName = topicNameOf(finalTopicSlug)
   const resourceType = normalizeResourceType(submission.resourceType)
   return {
     ...submission,
+    scope,
+    expectedNodeId,
+    finalNodeId,
+    expectedTopicSlug,
+    finalTopicSlug,
     resourceType,
     cover: typeof submission.cover === 'string' ? submission.cover : '',
     expectedPath,
     finalPath,
-    expectedNodeName: getNode(submission.expectedNodeId)?.name || '',
-    finalNodeName: getNode(submission.finalNodeId)?.name || '',
+    expectedNodeName,
+    finalNodeName,
+    expectedTopicName,
+    finalTopicName,
+    expectedLabel: targetLabel(scope, expectedPath, expectedNodeName, expectedTopicSlug, expectedTopicName),
+    finalLabel: targetLabel(scope, finalPath, finalNodeName, finalTopicSlug, finalTopicName),
     ...resolveSubmitter(submission, users || readUsers()),
   }
 }
@@ -87,7 +120,24 @@ function validateLeafNode(nodeId, fieldLabel = '期望投稿分类') {
   return node
 }
 
-export async function create({ title, url, nodeId, source = '', reason = '', resourceType = 'article', cover = '', anonymous = false }) {
+function validateTopic(topicSlug, fieldLabel = '期望投稿专题') {
+  if (!topicSlug || !TOPICS.some((topic) => topic.slug === topicSlug)) {
+    throw new ApiError('VALIDATION', `请选择有效的${fieldLabel}`)
+  }
+}
+
+export async function create({
+  title,
+  url,
+  nodeId = '',
+  topicSlug = '',
+  scope = 'category',
+  source = '',
+  reason = '',
+  resourceType = 'article',
+  cover = '',
+  anonymous = false,
+}) {
   await wait(150)
   const user = requireUser()
   const cleanTitle = String(title || '').trim()
@@ -98,7 +148,16 @@ export async function create({ title, url, nodeId, source = '', reason = '', res
   }
   const normalizedResourceType = normalizeResourceType(resourceType)
   const normalizedUrl = normalizeUrl(url)
-  validateLeafNode(nodeId)
+  const normalizedScope = scope === 'topic' ? 'topic' : 'category'
+  let finalNodeId = ''
+  let finalTopicSlug = ''
+  if (normalizedScope === 'topic') {
+    validateTopic(topicSlug)
+    finalTopicSlug = topicSlug
+  } else {
+    validateLeafNode(nodeId)
+    finalNodeId = nodeId
+  }
   const normalizedCover = normalizeCover(cover, normalizedResourceType)
   const cleanSource = String(source || '').trim()
   const cleanReason = String(reason || '').trim()
@@ -125,8 +184,11 @@ export async function create({ title, url, nodeId, source = '', reason = '', res
     url: normalizedUrl,
     source: cleanSource,
     reason: cleanReason,
-    expectedNodeId: nodeId,
+    scope: normalizedScope,
+    expectedNodeId: finalNodeId,
     finalNodeId: '',
+    expectedTopicSlug: finalTopicSlug,
+    finalTopicSlug: '',
     resourceType: normalizedResourceType,
     cover: normalizedCover,
     status: SUBMISSION_STATUS.PENDING,
@@ -177,15 +239,25 @@ export async function withdraw(id) {
   return decorate(target, readUsers())
 }
 
-function applyReview(submissions, submission, { action, nodeId, reason, reviewerId }) {
+function applyReview(submissions, submission, { action, nodeId, topicSlug, reason, reviewerId }) {
   if (submission.status !== SUBMISSION_STATUS.PENDING) {
     throw new ApiError('INVALID_STATE', '该投稿已处理，不能重复审核')
   }
   const now = new Date().toISOString()
   if (action === 'approve') {
-    const finalNodeId = nodeId || submission.expectedNodeId
-    validateLeafNode(finalNodeId, '最终分类')
-    submission.finalNodeId = finalNodeId
+    const scope = submission.scope === 'topic' ? 'topic' : 'category'
+    submission.scope = scope
+    if (scope === 'topic') {
+      const finalTopicSlug = topicSlug || submission.expectedTopicSlug || ''
+      validateTopic(finalTopicSlug, '最终专题')
+      submission.finalTopicSlug = finalTopicSlug
+      submission.finalNodeId = ''
+    } else {
+      const finalNodeId = nodeId || submission.expectedNodeId
+      validateLeafNode(finalNodeId, '最终分类')
+      submission.finalNodeId = finalNodeId
+      submission.finalTopicSlug = ''
+    }
     submission.status = SUBMISSION_STATUS.APPROVED
     submission.rejectReason = ''
   } else if (action === 'reject') {
@@ -203,18 +275,18 @@ function applyReview(submissions, submission, { action, nodeId, reason, reviewer
   return submission
 }
 
-export async function review({ id, action, nodeId = '', reason = '' }) {
+export async function review({ id, action, nodeId = '', topicSlug = '', reason = '' }) {
   await wait(160)
   const admin = requireAdmin()
   const submissions = readSubmissions()
   const target = submissions.find((item) => item.id === id)
   if (!target) throw new ApiError('NOT_FOUND', '投稿记录不存在', 404)
-  applyReview(submissions, target, { action, nodeId, reason, reviewerId: admin.id })
+  applyReview(submissions, target, { action, nodeId, topicSlug, reason, reviewerId: admin.id })
   writeSubmissions(submissions)
   return decorate(target, readUsers())
 }
 
-export async function reviewBatch({ ids, action, nodeId = '', reason = '' }) {
+export async function reviewBatch({ ids, action, nodeId = '', topicSlug = '', reason = '' }) {
   await wait(220)
   const admin = requireAdmin()
   if (!Array.isArray(ids) || !ids.length) throw new ApiError('VALIDATION', '请选择要审核的投稿')
@@ -225,7 +297,7 @@ export async function reviewBatch({ ids, action, nodeId = '', reason = '' }) {
     const target = submissions.find((item) => item.id === id)
     try {
       if (!target) throw new ApiError('NOT_FOUND', '投稿记录不存在', 404)
-      applyReview(submissions, target, { action, nodeId, reason, reviewerId: admin.id })
+      applyReview(submissions, target, { action, nodeId, topicSlug, reason, reviewerId: admin.id })
       reviewed.push(target.id)
     } catch (error) {
       failed.push({ id, message: error.message || '审核失败' })

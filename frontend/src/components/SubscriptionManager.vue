@@ -228,7 +228,7 @@ onMounted(load)
   <section class="sub-manager">
     <div class="notice notice-warning sub-effective">
       <span aria-hidden="true">⏳</span>
-      <span><strong>后台接入后生效。</strong>当前订阅与通知设置仅保存在本机 localStorage，用于演示完整交互；后端接入后由服务端按所选方式发送通知。</span>
+      <span><strong>通知发送尚未启用。</strong>当前订阅偏好会保存到服务器；后续接入邮件/短信通道后按所选方式发送通知。</span>
     </div>
 
     <div v-if="error" class="notice notice-danger sub-load-error" role="alert">
@@ -428,7 +428,7 @@ onMounted(load)
           >
             {{ saving ? '保存中…' : dirty ? '保存订阅设置' : '设置已保存' }}
           </button>
-          <p class="sub-save-hint">保存后会立即记录在本机；刷新页面仍会保留。</p>
+          <p class="sub-save-hint">保存后会立即记录到服务器；刷新页面仍会保留。</p>
         </div>
 
         <div class="card sub-card sub-summary-card">

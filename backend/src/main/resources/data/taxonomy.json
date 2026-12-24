@@ -1,0 +1,1517 @@
+{
+  "version": 1,
+  "source": "doing_the_PhD/README.md",
+  "sourceUrl": "https://github.com/shengyp/doing_the_PhD",
+  "updatedAt": "2024-01-03",
+  "stats": {
+    "roots": 8,
+    "smallCategories": 29,
+    "thirdLevelCategories": 56,
+    "totalNodes": 93,
+    "leafNodes": 74,
+    "readmeHeadings": 97,
+    "uniqueOriginalCategories": 96,
+    "mappedOriginalCategories": 96,
+    "recordsFound": 914,
+    "articles": 914,
+    "unparsedRecords": 0,
+    "missingDates": 31,
+    "relativeLinksNormalized": 15,
+    "duplicateLinks": 8,
+    "emptyCategories": 1,
+    "strayIntroLinks": 3
+  },
+  "roots": [
+    {
+      "id": "research-methods",
+      "slug": "research-methods",
+      "name": "科研方法与学术训练",
+      "level": 1,
+      "icon": "🔬",
+      "description": "从选题、读文献到做实验、写论文、投稿审稿，搭建完整科研能力。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "topics-innovation",
+          "slug": "topics-innovation",
+          "name": "选题与创新",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "research-methods",
+          "parentId": "research-methods",
+          "originalCategories": [
+            "科学问题",
+            "如何开个好头",
+            "好的研究想法如何产生"
+          ],
+          "children": [],
+          "directArticleCount": 64,
+          "articleCount": 64
+        },
+        {
+          "id": "literature-reading",
+          "slug": "literature-reading",
+          "name": "文献阅读",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "research-methods",
+          "parentId": "research-methods",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "how-to-read-papers",
+              "slug": "how-to-read-papers",
+              "name": "如何读论文",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "literature-reading",
+              "originalCategories": [
+                "如何读论文"
+              ],
+              "children": [],
+              "directArticleCount": 14,
+              "articleCount": 14
+            },
+            {
+              "id": "arxiv",
+              "slug": "arxiv",
+              "name": "ArXiv",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "literature-reading",
+              "originalCategories": [
+                "ArXiv"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "ai-paper-survey",
+              "slug": "ai-paper-survey",
+              "name": "AI论文调研",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "literature-reading",
+              "originalCategories": [
+                "AI论文调研"
+              ],
+              "children": [],
+              "directArticleCount": 4,
+              "articleCount": 4
+            },
+            {
+              "id": "chinese-journals",
+              "slug": "chinese-journals",
+              "name": "中文期刊",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "literature-reading",
+              "originalCategories": [
+                "中文期刊"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "journal-evaluation",
+              "slug": "journal-evaluation",
+              "name": "期刊评价",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "literature-reading",
+              "originalCategories": [
+                "期刊评价"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 22
+        },
+        {
+          "id": "experiment-writing",
+          "slug": "experiment-writing",
+          "name": "实验与论文写作",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "research-methods",
+          "parentId": "research-methods",
+          "originalCategories": [
+            "如何做实验",
+            "如何写论文"
+          ],
+          "children": [],
+          "directArticleCount": 61,
+          "articleCount": 61
+        },
+        {
+          "id": "submission-review",
+          "slug": "submission-review",
+          "name": "投稿与审稿",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "research-methods",
+          "parentId": "research-methods",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "how-to-submit",
+              "slug": "how-to-submit",
+              "name": "如何投论文",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "submission-review",
+              "originalCategories": [
+                "如何投论文"
+              ],
+              "children": [],
+              "directArticleCount": 9,
+              "articleCount": 9
+            },
+            {
+              "id": "how-to-rebuttal",
+              "slug": "how-to-rebuttal",
+              "name": "如何做Rebuttal",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "submission-review",
+              "originalCategories": [
+                "如何做Rebuttal"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            },
+            {
+              "id": "how-to-review",
+              "slug": "how-to-review",
+              "name": "如何审论文",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "submission-review",
+              "originalCategories": [
+                "如何审论文"
+              ],
+              "children": [],
+              "directArticleCount": 5,
+              "articleCount": 5
+            },
+            {
+              "id": "peer-review",
+              "slug": "peer-review",
+              "name": "同行评审",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "submission-review",
+              "originalCategories": [
+                "同行评审"
+              ],
+              "children": [],
+              "directArticleCount": 6,
+              "articleCount": 6
+            },
+            {
+              "id": "review-status",
+              "slug": "review-status",
+              "name": "审稿状态",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "research-methods",
+              "parentId": "submission-review",
+              "originalCategories": [
+                "审稿状态"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 23
+        },
+        {
+          "id": "conferences-ecology",
+          "slug": "conferences-ecology",
+          "name": "会议与学术生态",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "research-methods",
+          "parentId": "research-methods",
+          "originalCategories": [
+            "顶会存在的意义",
+            "不可小觑的论文工厂",
+            "如何做报告"
+          ],
+          "children": [],
+          "directArticleCount": 9,
+          "articleCount": 9
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 179
+    },
+    {
+      "id": "phd-journey",
+      "slug": "phd-journey",
+      "name": "读博历程与心态",
+      "level": 1,
+      "icon": "🎓",
+      "description": "读博选择、过程挣扎、毕业节点与身心状态，陪你走过这段修行。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "phd-choice",
+          "slug": "phd-choice",
+          "name": "读博选择",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "phd-journey",
+          "parentId": "phd-journey",
+          "originalCategories": [
+            "一个执着的决定",
+            "博士学位的重要性",
+            "科研的价值与难度"
+          ],
+          "children": [],
+          "directArticleCount": 42,
+          "articleCount": 42
+        },
+        {
+          "id": "phd-process",
+          "slug": "phd-process",
+          "name": "读博过程",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "phd-journey",
+          "parentId": "phd-journey",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "during-phd",
+              "slug": "during-phd",
+              "name": "读博期间",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "phd-process",
+              "originalCategories": [
+                "读博期间"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            },
+            {
+              "id": "delayed-graduation",
+              "slug": "delayed-graduation",
+              "name": "延期毕业问题",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "phd-process",
+              "originalCategories": [
+                "延期毕业问题"
+              ],
+              "children": [],
+              "directArticleCount": 9,
+              "articleCount": 9
+            },
+            {
+              "id": "self-rescue-guide",
+              "slug": "self-rescue-guide",
+              "name": "自救指南",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "phd-process",
+              "originalCategories": [
+                "自救指南"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "phd-creed",
+              "slug": "phd-creed",
+              "name": "铮铮信条",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "phd-process",
+              "originalCategories": [
+                "铮铮信条"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 13
+        },
+        {
+          "id": "graduation-degree",
+          "slug": "graduation-degree",
+          "name": "毕业与学位",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "phd-journey",
+          "parentId": "phd-journey",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "doctoral-thesis",
+              "slug": "doctoral-thesis",
+              "name": "博士学位论文",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "graduation-degree",
+              "originalCategories": [
+                "博士学位论文"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            },
+            {
+              "id": "thesis-defense",
+              "slug": "thesis-defense",
+              "name": "学位论文答辩",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "graduation-degree",
+              "originalCategories": [
+                "学位论文答辩"
+              ],
+              "children": [],
+              "directArticleCount": 19,
+              "articleCount": 19
+            },
+            {
+              "id": "thesis-acknowledgements",
+              "slug": "thesis-acknowledgements",
+              "name": "学位论文致谢",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "graduation-degree",
+              "originalCategories": [
+                "学位论文致谢"
+              ],
+              "children": [],
+              "directArticleCount": 9,
+              "articleCount": 9
+            },
+            {
+              "id": "president-speeches",
+              "slug": "president-speeches",
+              "name": "校长演讲",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "graduation-degree",
+              "originalCategories": [
+                "校长演讲"
+              ],
+              "children": [],
+              "directArticleCount": 5,
+              "articleCount": 5
+            },
+            {
+              "id": "graduation-ceremony",
+              "slug": "graduation-ceremony",
+              "name": "毕业典礼",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "phd-journey",
+              "parentId": "graduation-degree",
+              "originalCategories": [
+                "毕业典礼"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 36
+        },
+        {
+          "id": "life-health",
+          "slug": "life-health",
+          "name": "生活与健康",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "phd-journey",
+          "parentId": "phd-journey",
+          "originalCategories": [
+            "博士婚姻研究",
+            "贤内助",
+            "身体症状"
+          ],
+          "children": [],
+          "directArticleCount": 7,
+          "articleCount": 7
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 98
+    },
+    {
+      "id": "mentors-teams",
+      "slug": "mentors-teams",
+      "name": "师生与团队",
+      "level": 1,
+      "icon": "🧭",
+      "description": "如何选导师、与导师相处，以及青年教师、博士后与团队培养。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "supervisors",
+          "slug": "supervisors",
+          "name": "导师",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "mentors-teams",
+          "parentId": "mentors-teams",
+          "originalCategories": [
+            "博士生的导师",
+            "导师招生神奇要求",
+            "教授真性情"
+          ],
+          "children": [],
+          "directArticleCount": 15,
+          "articleCount": 15
+        },
+        {
+          "id": "student-training",
+          "slug": "student-training",
+          "name": "学生培养",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "mentors-teams",
+          "parentId": "mentors-teams",
+          "originalCategories": [
+            "如何培养学生"
+          ],
+          "children": [],
+          "directArticleCount": 13,
+          "articleCount": 13
+        },
+        {
+          "id": "young-faculty",
+          "slug": "young-faculty",
+          "name": "青年教师",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "mentors-teams",
+          "parentId": "mentors-teams",
+          "originalCategories": [
+            "青椒的苦恼",
+            "青年教授"
+          ],
+          "children": [],
+          "directArticleCount": 34,
+          "articleCount": 34
+        },
+        {
+          "id": "postdocs",
+          "slug": "postdocs",
+          "name": "博士后",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "mentors-teams",
+          "parentId": "mentors-teams",
+          "originalCategories": [
+            "被博士后割韭菜了没"
+          ],
+          "children": [],
+          "directArticleCount": 13,
+          "articleCount": 13
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 75
+    },
+    {
+      "id": "careers",
+      "slug": "careers",
+      "name": "就业与职业发展",
+      "level": 1,
+      "icon": "💼",
+      "description": "毕业去向、学界与业界选择、校招薪酬与人才计划。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "graduate-destinations",
+          "slug": "graduate-destinations",
+          "name": "毕业去向",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "careers",
+          "parentId": "careers",
+          "originalCategories": [
+            "博士就业",
+            "毕业生的去向",
+            "校招薪酬"
+          ],
+          "children": [],
+          "directArticleCount": 7,
+          "articleCount": 7
+        },
+        {
+          "id": "academia-industry",
+          "slug": "academia-industry",
+          "name": "学界与业界",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "careers",
+          "parentId": "careers",
+          "originalCategories": [
+            "学术界和工业界",
+            "大厂经历",
+            "技术监管"
+          ],
+          "children": [],
+          "directArticleCount": 12,
+          "articleCount": 12
+        },
+        {
+          "id": "talent-programs",
+          "slug": "talent-programs",
+          "name": "人才计划",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "careers",
+          "parentId": "careers",
+          "originalCategories": [
+            "华为天才少年",
+            "人才项目"
+          ],
+          "children": [],
+          "directArticleCount": 2,
+          "articleCount": 2
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 21
+    },
+    {
+      "id": "people-ecology",
+      "slug": "people-ecology",
+      "name": "人物与学界生态",
+      "level": 1,
+      "icon": "👥",
+      "description": "榜样与警示、观点与见闻，看见真实而立体的学术圈。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "role-models",
+          "slug": "role-models",
+          "name": "榜样人物",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "people-ecology",
+          "parentId": "people-ecology",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "notable-people",
+              "slug": "notable-people",
+              "name": "牛人牛事",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "role-models",
+              "originalCategories": [
+                "牛人牛事"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "research-stories",
+              "slug": "research-stories",
+              "name": "科研故事",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "role-models",
+              "originalCategories": [
+                "科研故事"
+              ],
+              "children": [],
+              "directArticleCount": 87,
+              "articleCount": 87
+            },
+            {
+              "id": "women-scientists",
+              "slug": "women-scientists",
+              "name": "女性科学家",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "role-models",
+              "originalCategories": [
+                "女性科学家"
+              ],
+              "children": [],
+              "directArticleCount": 5,
+              "articleCount": 5
+            },
+            {
+              "id": "international-phds",
+              "slug": "international-phds",
+              "name": "洋博士们",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "role-models",
+              "originalCategories": [
+                "洋博士们"
+              ],
+              "children": [],
+              "directArticleCount": 7,
+              "articleCount": 7
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 100
+        },
+        {
+          "id": "cautionary-cases",
+          "slug": "cautionary-cases",
+          "name": "警示事件",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "people-ecology",
+          "parentId": "people-ecology",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "fallen-stars",
+              "slug": "fallen-stars",
+              "name": "英才陨落",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "cautionary-cases",
+              "originalCategories": [
+                "英才陨落"
+              ],
+              "children": [],
+              "directArticleCount": 28,
+              "articleCount": 28
+            },
+            {
+              "id": "university-corruption",
+              "slug": "university-corruption",
+              "name": "高校中的大老虎",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "cautionary-cases",
+              "originalCategories": [
+                "高校中的大老虎"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "plagiarism",
+              "slug": "plagiarism",
+              "name": "涉嫌抄袭",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "cautionary-cases",
+              "originalCategories": [
+                "涉嫌抄袭"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "misconduct-donts",
+              "slug": "misconduct-donts",
+              "name": "这些事不干",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "cautionary-cases",
+              "originalCategories": [
+                "这些事不干"
+              ],
+              "children": [],
+              "directArticleCount": 92,
+              "articleCount": 92
+            },
+            {
+              "id": "beast-professors",
+              "slug": "beast-professors",
+              "name": "叫兽",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "cautionary-cases",
+              "originalCategories": [
+                "叫兽"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 123
+        },
+        {
+          "id": "views-stories",
+          "slug": "views-stories",
+          "name": "观点与见闻",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "people-ecology",
+          "parentId": "people-ecology",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "soul-searching",
+              "slug": "soul-searching",
+              "name": "灵魂拷问",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "views-stories",
+              "originalCategories": [
+                "灵魂拷问"
+              ],
+              "children": [],
+              "directArticleCount": 27,
+              "articleCount": 27
+            },
+            {
+              "id": "science-no-borders",
+              "slug": "science-no-borders",
+              "name": "谁说科学没有国界",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "views-stories",
+              "originalCategories": [
+                "谁说科学没有国界"
+              ],
+              "children": [],
+              "directArticleCount": 4,
+              "articleCount": 4
+            },
+            {
+              "id": "mao-quotes",
+              "slug": "mao-quotes",
+              "name": "毛主席话语",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "views-stories",
+              "originalCategories": [
+                "毛主席话语"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "xinhua-comes",
+              "slug": "xinhua-comes",
+              "name": "新华社来了",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "views-stories",
+              "originalCategories": [
+                "新华社来了"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "solemn-statements",
+              "slug": "solemn-statements",
+              "name": "严正声明",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "views-stories",
+              "originalCategories": [
+                "严正声明"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "wandering-sea",
+              "slug": "wandering-sea",
+              "name": "海里游荡",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "people-ecology",
+              "parentId": "views-stories",
+              "originalCategories": [
+                "海里游荡"
+              ],
+              "children": [],
+              "directArticleCount": 6,
+              "articleCount": 6
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 40
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 263
+    },
+    {
+      "id": "education-admissions",
+      "slug": "education-admissions",
+      "name": "教育与招生",
+      "level": 1,
+      "icon": "🏫",
+      "description": "硕博招生、教育生态与教学改革，理解我们身处的教育系统。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "admissions",
+          "slug": "admissions",
+          "name": "硕博招生",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "education-admissions",
+          "parentId": "education-admissions",
+          "originalCategories": [
+            "准硕博学生如何准备面试",
+            "我国博士研究生累积招生情况",
+            "我国博士研究生培养结构"
+          ],
+          "children": [],
+          "directArticleCount": 30,
+          "articleCount": 30
+        },
+        {
+          "id": "education-ecology",
+          "slug": "education-ecology",
+          "name": "教育生态",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "education-admissions",
+          "parentId": "education-admissions",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "gaokao-model",
+              "slug": "gaokao-model",
+              "name": "高考模式",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "education-admissions",
+              "parentId": "education-ecology",
+              "originalCategories": [
+                "高考模式"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            },
+            {
+              "id": "sino-us-education",
+              "slug": "sino-us-education",
+              "name": "中美教育",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "education-admissions",
+              "parentId": "education-ecology",
+              "originalCategories": [
+                "中美教育"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "cs-major",
+              "slug": "cs-major",
+              "name": "CS专业",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "education-admissions",
+              "parentId": "education-ecology",
+              "originalCategories": [
+                "CS专业"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "elite-school-halo",
+              "slug": "elite-school-halo",
+              "name": "名校光环",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "education-admissions",
+              "parentId": "education-ecology",
+              "originalCategories": [
+                "名校光环"
+              ],
+              "children": [],
+              "directArticleCount": 0,
+              "articleCount": 0
+            },
+            {
+              "id": "university-rankings",
+              "slug": "university-rankings",
+              "name": "高校排行榜",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "education-admissions",
+              "parentId": "education-ecology",
+              "originalCategories": [
+                "高校排行榜"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "postgraduate-fever",
+              "slug": "postgraduate-fever",
+              "name": "考研热潮",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "education-admissions",
+              "parentId": "education-ecology",
+              "originalCategories": [
+                "考研热潮"
+              ],
+              "children": [],
+              "directArticleCount": 3,
+              "articleCount": 3
+            },
+            {
+              "id": "involution",
+              "slug": "involution",
+              "name": "有多“内卷”",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "education-admissions",
+              "parentId": "education-ecology",
+              "originalCategories": [
+                "有多“内卷”"
+              ],
+              "children": [],
+              "directArticleCount": 6,
+              "articleCount": 6
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 14
+        },
+        {
+          "id": "teaching-reform",
+          "slug": "teaching-reform",
+          "name": "教学改革",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "education-admissions",
+          "parentId": "education-admissions",
+          "originalCategories": [
+            "教学改革"
+          ],
+          "children": [],
+          "directArticleCount": 1,
+          "articleCount": 1
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 45
+    },
+    {
+      "id": "academic-policy",
+      "slug": "academic-policy",
+      "name": "学术制度与科研政策",
+      "level": 1,
+      "icon": "📜",
+      "description": "评价考核、科技政策、基金项目与人才制度，读懂科研运行的规则。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "evaluation-assessment",
+          "slug": "evaluation-assessment",
+          "name": "评价与考核",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "academic-policy",
+          "parentId": "academic-policy",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "academic-posts",
+              "slug": "academic-posts",
+              "name": "学术型岗位设置与评价体制",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "evaluation-assessment",
+              "originalCategories": [
+                "学术型岗位设置与评价体制"
+              ],
+              "children": [],
+              "directArticleCount": 31,
+              "articleCount": 31
+            },
+            {
+              "id": "applied-posts",
+              "slug": "applied-posts",
+              "name": "应用型岗位设置与评价体制",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "evaluation-assessment",
+              "originalCategories": [
+                "应用型岗位设置与评价体制"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "sci-tech-achievements",
+              "slug": "sci-tech-achievements",
+              "name": "科技成果评价",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "evaluation-assessment",
+              "originalCategories": [
+                "科技成果评价"
+              ],
+              "children": [],
+              "directArticleCount": 3,
+              "articleCount": 3
+            },
+            {
+              "id": "only-papers",
+              "slug": "only-papers",
+              "name": "谨慎破除“唯论文”现象",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "evaluation-assessment",
+              "originalCategories": [
+                "谨慎破除“唯论文”现象"
+              ],
+              "children": [],
+              "directArticleCount": 7,
+              "articleCount": 7
+            },
+            {
+              "id": "write-on-motherland",
+              "slug": "write-on-motherland",
+              "name": "把论文写在祖国大地上",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "evaluation-assessment",
+              "originalCategories": [
+                "把论文写在祖国大地上"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 44
+        },
+        {
+          "id": "sci-tech-policy",
+          "slug": "sci-tech-policy",
+          "name": "科技政策与法规",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "academic-policy",
+          "parentId": "academic-policy",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "policy-comparison",
+              "slug": "policy-comparison",
+              "name": "科技制度对比",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "sci-tech-policy",
+              "originalCategories": [
+                "科技制度对比"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "national-sci-tech-policy",
+              "slug": "national-sci-tech-policy",
+              "name": "国家科技部政策",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "sci-tech-policy",
+              "originalCategories": [
+                "国家科技部政策"
+              ],
+              "children": [],
+              "directArticleCount": 16,
+              "articleCount": 16
+            },
+            {
+              "id": "foreign-sci-tech-policy",
+              "slug": "foreign-sci-tech-policy",
+              "name": "国外科技部政策",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "sci-tech-policy",
+              "originalCategories": [
+                "国外科技部政策"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "teachers-law",
+              "slug": "teachers-law",
+              "name": "教师法",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "sci-tech-policy",
+              "originalCategories": [
+                "教师法"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            },
+            {
+              "id": "teachers-welfare",
+              "slug": "teachers-welfare",
+              "name": "教师待遇",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "sci-tech-policy",
+              "originalCategories": [
+                "教师待遇"
+              ],
+              "children": [],
+              "directArticleCount": 7,
+              "articleCount": 7
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 27
+        },
+        {
+          "id": "funds-projects",
+          "slug": "funds-projects",
+          "name": "基金与项目",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "academic-policy",
+          "parentId": "academic-policy",
+          "originalCategories": [],
+          "children": [
+            {
+              "id": "nsfc",
+              "slug": "nsfc",
+              "name": "国家自然科学基金",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "funds-projects",
+              "originalCategories": [
+                "国家自然科学基金"
+              ],
+              "children": [],
+              "directArticleCount": 124,
+              "articleCount": 124
+            },
+            {
+              "id": "national-key-rd",
+              "slug": "national-key-rd",
+              "name": "国家重点研发计划",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "funds-projects",
+              "originalCategories": [
+                "国家重点研发计划"
+              ],
+              "children": [],
+              "directArticleCount": 2,
+              "articleCount": 2
+            },
+            {
+              "id": "major-research-plans",
+              "slug": "major-research-plans",
+              "name": "重大研究计划",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "funds-projects",
+              "originalCategories": [
+                "重大研究计划"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "project-application",
+              "slug": "project-application",
+              "name": "课题申报",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "funds-projects",
+              "originalCategories": [
+                "课题申报"
+              ],
+              "children": [],
+              "directArticleCount": 1,
+              "articleCount": 1
+            },
+            {
+              "id": "research-funding",
+              "slug": "research-funding",
+              "name": "科研经费管理",
+              "level": 3,
+              "icon": "",
+              "description": "",
+              "rootId": "academic-policy",
+              "parentId": "funds-projects",
+              "originalCategories": [
+                "科研经费管理"
+              ],
+              "children": [],
+              "directArticleCount": 6,
+              "articleCount": 6
+            }
+          ],
+          "directArticleCount": 0,
+          "articleCount": 134
+        },
+        {
+          "id": "talent-institutions",
+          "slug": "talent-institutions",
+          "name": "人才与机构",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "academic-policy",
+          "parentId": "academic-policy",
+          "originalCategories": [
+            "青年科技人才政策",
+            "智能技术实验室"
+          ],
+          "children": [],
+          "directArticleCount": 9,
+          "articleCount": 9
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 214
+    },
+    {
+      "id": "local-policy",
+      "slug": "local-policy",
+      "name": "地方政策与活动",
+      "level": 1,
+      "icon": "🗺️",
+      "description": "重庆科技发展、农业政策与大型活动，关注地方科研实践。",
+      "rootId": "",
+      "parentId": null,
+      "originalCategories": [],
+      "children": [
+        {
+          "id": "chongqing-science",
+          "slug": "chongqing-science",
+          "name": "重庆科技发展",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "local-policy",
+          "parentId": "local-policy",
+          "originalCategories": [
+            "重庆发展战略",
+            "重庆市科技政策",
+            "科学城建设"
+          ],
+          "children": [],
+          "directArticleCount": 16,
+          "articleCount": 16
+        },
+        {
+          "id": "agriculture-policy",
+          "slug": "agriculture-policy",
+          "name": "农业政策",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "local-policy",
+          "parentId": "local-policy",
+          "originalCategories": [
+            "农业发展政策"
+          ],
+          "children": [],
+          "directArticleCount": 2,
+          "articleCount": 2
+        },
+        {
+          "id": "big-events",
+          "slug": "big-events",
+          "name": "大型活动",
+          "level": 2,
+          "icon": "",
+          "description": "",
+          "rootId": "local-policy",
+          "parentId": "local-policy",
+          "originalCategories": [
+            "成都大运会"
+          ],
+          "children": [],
+          "directArticleCount": 1,
+          "articleCount": 1
+        }
+      ],
+      "directArticleCount": 0,
+      "articleCount": 19
+    }
+  ]
+}

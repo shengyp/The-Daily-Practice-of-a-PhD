@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig(({ command }) => {
   const isDev = command === 'serve'
+  const apiTarget = process.env.PHD_API_TARGET || 'http://127.0.0.1:8081'
   return {
     plugins: [vue()],
     // The app is plain JS + Vue SFCs; @vue/compiler-sfc handles all source
@@ -33,10 +34,16 @@ export default defineConfig(({ command }) => {
     server: {
       host: '127.0.0.1',
       port: 5173,
+      proxy: {
+        '/api': { target: apiTarget, changeOrigin: true },
+      },
     },
     preview: {
       host: '127.0.0.1',
       port: 4173,
+      proxy: {
+        '/api': { target: apiTarget, changeOrigin: true },
+      },
     },
     build: {
       minify: false,

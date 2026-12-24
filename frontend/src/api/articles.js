@@ -23,7 +23,16 @@ function buildSubmissionArticles() {
   return submissions
     .filter((submission) => submission.status === 'approved')
     .map((submission) => {
-      const nodeId = submission.finalNodeId || submission.expectedNodeId
+      const scope = submission.scope === 'topic' ? 'topic' : 'category'
+      let nodeId = ''
+      let topicSlug = ''
+      if (scope === 'topic') {
+        topicSlug = submission.finalTopicSlug || submission.expectedTopicSlug || ''
+        if (!TOPICS.some((topic) => topic.slug === topicSlug)) return null
+      } else {
+        nodeId = submission.finalNodeId || submission.expectedNodeId || ''
+        if (!getNode(nodeId)) return null
+      }
       const dateSource = submission.reviewedAt || submission.createdAt || ''
       const submitter = resolveSubmitter(submission, users)
       return {
@@ -32,7 +41,9 @@ function buildSubmissionArticles() {
         url: submission.url,
         date: dateSource ? String(dateSource).slice(0, 10) : '',
         extras: [],
-        originalCategory: '投稿收录',
+        originalCategory: scope === 'topic' ? '专题投稿' : '投稿收录',
+        scope,
+        topicSlug,
         nodeId,
         resourceType: normalizeResourceType(submission.resourceType),
         cover: typeof submission.cover === 'string' ? submission.cover : '',
@@ -44,6 +55,7 @@ function buildSubmissionArticles() {
         reviewedAt: submission.reviewedAt || '',
       }
     })
+    .filter(Boolean)
     .sort((a, b) => String(b.reviewedAt || b.createdAt).localeCompare(String(a.reviewedAt || a.createdAt)))
 }
 
@@ -60,6 +72,7 @@ function getApprovedIncrements() {
   const increments = new Map()
   for (const submission of readSubmissions()) {
     if (submission.status !== 'approved') continue
+    if (submission.scope === 'topic') continue
     const leafId = submission.finalNodeId || submission.expectedNodeId
     if (!leafId || !getNode(leafId)) continue
     for (const item of getNodePath(leafId)) {
@@ -98,10 +111,32 @@ export function normalizeResourceType(value) {
 }
 
 function enrich(article) {
+  const scope = article.scope === 'topic' ? 'topic' : 'category'
+  if (scope === 'topic') {
+    const topic = TOPICS.find((item) => item.slug === article.topicSlug)
+    return {
+      ...article,
+      scope,
+      topicSlug: article.topicSlug || '',
+      topicName: topic?.name || '',
+      isSubmission: !!article.isSubmission,
+      rootId: '',
+      nodeId: '',
+      nodeName: '',
+      categoryPath: [],
+      categoryNodes: [],
+      resourceType: normalizeResourceType(article.resourceType),
+      cover: typeof article.cover === 'string' ? article.cover : '',
+      source: getSourceDomain(article.url),
+    }
+  }
   const node = getNode(article.nodeId)
   const path = getNodePath(article.nodeId)
   return {
     ...article,
+    scope: 'category',
+    topicSlug: '',
+    topicName: '',
     isSubmission: !!article.isSubmission,
     rootId: node?.rootId || path[0]?.id || '',
     nodeName: node?.name || '',
@@ -114,7 +149,8 @@ function enrich(article) {
 }
 
 export function findArticleById(id) {
-  return getAllMergedArticles().find((article) => article.id === id) || null
+  const article = getAllMergedArticles().find((item) => item.id === id)
+  return article ? enrich(article) : null
 }
 
 function parsePage(page, pageSize) {
@@ -149,7 +185,7 @@ function sortByDate(items) {
 
 function filterBySubtree(items, node) {
   const allowed = new Set(getLeafIds(node))
-  return items.filter((article) => allowed.has(article.nodeId))
+  return items.filter((article) => article.scope !== 'topic' && allowed.has(article.nodeId))
 }
 
 function applySort(items, sort) {
@@ -212,9 +248,9 @@ function getTopicDefinition(slug) {
 }
 
 function getTopicArticlesByCategory(topic) {
-  const allowed = new Set(topic.originalCategories || [])
-  if (!allowed.size) return []
-  return getAllMergedArticles().filter((article) => allowed.has(article.originalCategory))
+  return getAllMergedArticles().filter(
+    (article) => article.scope === 'topic' && article.topicSlug === topic.slug,
+  )
 }
 
 function toTopicSummary(topic) {
@@ -339,17 +375,22 @@ export async function searchArticles({
   const tokens = query.split(/\s+/).filter(Boolean)
   const all = getAllMergedArticles()
   const filtered = all.filter((article) => {
+    const scope = article.scope === 'topic' ? 'topic' : 'category'
     if (rootId) {
+      if (scope === 'topic') return false
       const node = getNode(article.nodeId)
       if (!node || node.rootId !== rootId) return false
     }
     if (year && (!article.date || article.date.slice(0, 4) !== String(year))) return false
     if (source && getSourceDomain(article.url) !== String(source).toLowerCase()) return false
     if (tokens.length) {
-      const categoryPath = getNodePath(article.nodeId)
-        .map((item) => item.name)
-        .join(' ')
-      const haystack = `${article.title} ${categoryPath} ${article.submitterName || ''}`.toLowerCase()
+      const locationName =
+        scope === 'topic'
+          ? TOPICS.find((topic) => topic.slug === article.topicSlug)?.name || ''
+          : getNodePath(article.nodeId)
+              .map((item) => item.name)
+              .join(' ')
+      const haystack = `${article.title} ${locationName} ${article.submitterName || ''}`.toLowerCase()
       if (!tokens.every((token) => fuzzyMatch(haystack, token))) return false
     }
     return true

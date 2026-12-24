@@ -41,7 +41,7 @@ export async function sendCode({ account, type = 'email' }) {
   return { ok: true, expiresIn: 60, mock: true }
 }
 
-export async function login({ account, type = 'email', code }) {
+export async function login({ account, type = 'email', code, autoLogin = false }) {
   await wait(220)
   const normalized = validateAccount(type, account)
   validateCode(code)

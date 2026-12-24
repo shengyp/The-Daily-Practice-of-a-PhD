@@ -42,7 +42,7 @@ const pageMessage = computed(() => {
           </div>
           <h2>把读博路上的好文章，<br />收进自己的书架</h2>
           <p class="aside-desc">
-            登录后可以收藏值得反复读的文章、订阅关心的栏目、推荐你发现的好内容。所有数据先保存在本机，用于演示完整交互。
+            登录后可以收藏值得反复读的文章、订阅关心的栏目、推荐你发现的好内容。所有数据保存在服务器，方便跨设备使用。
           </p>
           <ul class="aside-points">
             <li><span class="aside-point-icon">★</span> 收藏文章，随时回来重读</li>

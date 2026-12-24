@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
 import { getNode, getNodePath, isLeaf } from '@/api/taxonomy'
+import { TOPICS } from '@/data/topics'
 import BaseModal from '@/components/BaseModal.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -175,6 +176,7 @@ const approveSelection = reactive({
   rootId: '',
   smallId: '',
   leafId: '',
+  topicSlug: '',
 })
 
 const approveRoot = computed(
@@ -203,6 +205,13 @@ const reviewDialogTitle = computed(() => {
   }
   return count > 1 ? `批量驳回（${count} 条）` : '驳回投稿'
 })
+
+const reviewIsTopic = computed(
+  () => reviewDialog.items.length === 1 && reviewDialog.items[0]?.scope === 'topic',
+)
+const approveTopicName = computed(
+  () => TOPICS.find((topic) => topic.slug === approveSelection.topicSlug)?.name || '',
+)
 
 const reviewTargetPreview = computed(() => reviewDialog.items.slice(0, BATCH_PREVIEW_LIMIT))
 const reviewTargetOverflow = computed(() => reviewDialog.items.length - BATCH_PREVIEW_LIMIT)
@@ -237,12 +246,17 @@ function openReview(mode, items) {
   reviewDialog.reason = ''
   reviewDialog.error = ''
   reviewDialog.loading = false
+  approveSelection.topicSlug = ''
   reviewDialog.open = true
 }
 
 async function openApprove(item) {
-  if (!categoryTree.value.length) await loadCategoryTree()
   openReview('approve', [item])
+  if (item.scope === 'topic') {
+    approveSelection.topicSlug = item.expectedTopicSlug || TOPICS[0]?.slug || ''
+    return
+  }
+  if (!categoryTree.value.length) await loadCategoryTree()
   if (treeError.value) {
     reviewDialog.error = `分类树加载失败：${treeError.value}，暂时无法选择最终分类`
   } else {
@@ -286,6 +300,8 @@ async function submitReview() {
   const items = reviewDialog.items
   const isBatch = items.length > 1
   let nodeId = ''
+  let topicSlug = ''
+  const singleTopic = items[0]?.scope === 'topic'
 
   if (mode === 'reject') {
     if (!reviewDialog.reason.trim()) {
@@ -297,11 +313,19 @@ async function submitReview() {
       return
     }
   } else if (!isBatch) {
-    nodeId = approveFinalNodeId.value
-    const node = getNode(nodeId)
-    if (!node || !isLeaf(node)) {
-      reviewDialog.error = '请选择最终分类（需选择到最末级栏目）'
-      return
+    if (singleTopic) {
+      topicSlug = approveSelection.topicSlug
+      if (!TOPICS.some((topic) => topic.slug === topicSlug)) {
+        reviewDialog.error = '请选择最终专题'
+        return
+      }
+    } else {
+      nodeId = approveFinalNodeId.value
+      const node = getNode(nodeId)
+      if (!node || !isLeaf(node)) {
+        reviewDialog.error = '请选择最终分类（需选择到最末级栏目）'
+        return
+      }
     }
   }
 
@@ -322,7 +346,11 @@ async function submitReview() {
       const payload = {
         id: items[0].id,
         action: mode,
-        ...(mode === 'approve' ? { nodeId } : { reason: reviewDialog.reason.trim() }),
+        ...(mode === 'approve'
+          ? singleTopic
+            ? { topicSlug }
+            : { nodeId }
+          : { reason: reviewDialog.reason.trim() }),
       }
       await api.submissions.review(payload)
     }
@@ -389,6 +417,9 @@ onMounted(() => {
 
         <nav class="admin-nav" aria-label="后台导航">
           <router-link to="/admin/submissions" class="admin-nav-link active">投稿审核</router-link>
+          <router-link to="/admin/categories" class="admin-nav-link">栏目管理</router-link>
+          <router-link to="/admin/edit-logs" class="admin-nav-link">编辑日志</router-link>
+          <router-link to="/settings" class="admin-nav-link">设置</router-link>
           <router-link to="/" class="admin-nav-link">返回站点</router-link>
         </nav>
 
@@ -428,7 +459,7 @@ onMounted(() => {
             <p class="admin-eyebrow">ADMIN · SUBMISSIONS</p>
             <h1 class="admin-title">投稿审核</h1>
             <p class="admin-subtitle">
-              审核用户推荐的文章。通过后可选择最终分类，文章会立即并入对应栏目并标注「投稿收录」。
+              审核用户推荐的资源。资源归属栏目或专题，通过后可在所属维度内调整最终位置，并立即在前台展示「投稿收录」。
             </p>
           </div>
           <div class="admin-head-actions">
@@ -457,7 +488,7 @@ onMounted(() => {
           >
             <span class="admin-stat-label">已通过</span>
             <strong class="admin-stat-value">{{ statusCount('approved') }}</strong>
-            <span class="admin-stat-hint">已并入栏目</span>
+            <span class="admin-stat-hint">已并入栏目 / 专题</span>
           </button>
           <button
             type="button"
@@ -625,16 +656,28 @@ onMounted(() => {
                 <span>推荐理由</span>{{ item.reason }}
               </p>
               <p v-if="item.status === 'approved'" class="admin-article-result admin-result-approved">
-                最终分类：{{ item.finalPath?.join(' / ') || item.finalNodeName || '—' }}
+                最终{{ item.scope === 'topic' ? '专题' : '分类' }}：{{
+                  item.finalLabel ||
+                  (item.scope === 'topic'
+                    ? item.finalTopicName
+                    : item.finalPath?.join(' / ') || item.finalNodeName) ||
+                  '—'
+                }}
               </p>
               <p v-if="item.status === 'rejected'" class="admin-article-result admin-result-rejected">
                 驳回原因：{{ item.rejectReason || '未填写' }}
               </p>
             </div>
 
-            <div class="cell cell-category" data-label="期望分类">
+            <div class="cell cell-category" :data-label="item.scope === 'topic' ? '期望专题' : '期望分类'">
               <span class="admin-category-path">
-                {{ (item.expectedPath || []).join(' / ') || item.expectedNodeName || '—' }}
+                {{
+                  item.expectedLabel ||
+                  (item.scope === 'topic'
+                    ? item.expectedTopicName
+                    : (item.expectedPath || []).join(' / ') || item.expectedNodeName) ||
+                  '—'
+                }}
               </span>
             </div>
 
@@ -662,10 +705,14 @@ onMounted(() => {
               </template>
               <router-link
                 v-else-if="item.status === 'approved'"
-                :to="`/category/${item.finalNodeId || item.expectedNodeId}`"
+                :to="
+                  item.scope === 'topic'
+                    ? `/topic/${item.finalTopicSlug || item.expectedTopicSlug}`
+                    : `/category/${item.finalNodeId || item.expectedNodeId}`
+                "
                 class="btn btn-sm btn-ghost"
               >
-                查看栏目
+                {{ item.scope === 'topic' ? '查看专题' : '查看栏目' }}
               </router-link>
               <span v-else class="admin-row-done">已处理</span>
             </div>
@@ -673,7 +720,7 @@ onMounted(() => {
         </div>
 
         <p class="admin-footnote">
-          提示：审核结果会立即写入本机 localStorage 叠加层，刷新后仍然保留；文章并入栏目后可在前台栏目页看到「投稿收录」标记。
+          提示：审核结果会立即保存到服务器；资源并入栏目或专题后可在前台对应页面看到「投稿收录」标记。
         </p>
       </div>
     </main>
@@ -742,7 +789,28 @@ onMounted(() => {
 
       <template v-else>
         <template v-if="reviewDialog.items.length === 1">
-          <div class="review-field">
+          <div v-if="reviewIsTopic" class="review-field">
+            <p class="field-label">最终专题</p>
+            <p class="field-hint review-cascade-hint">
+              投稿归属于专题，只能在专题范围内调整；通过后资源会出现在所选专题页，不并入栏目。
+            </p>
+            <div class="field">
+              <label class="review-cascade-label" for="approve-topic">专题</label>
+              <select
+                id="approve-topic"
+                v-model="approveSelection.topicSlug"
+                class="select"
+                :disabled="reviewDialog.loading"
+              >
+                <option value="" disabled>请选择最终专题</option>
+                <option v-for="topic in TOPICS" :key="topic.slug" :value="topic.slug">
+                  {{ topic.icon }} {{ topic.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div v-else class="review-field">
             <p class="field-label">最终分类</p>
             <p class="field-hint review-cascade-hint">默认使用投稿的期望分类，可以在这里调整；文章将并入所选的末级栏目。</p>
             <div class="review-cascade">
@@ -798,14 +866,24 @@ onMounted(() => {
           </div>
 
           <div class="review-final">
-            <span class="review-final-label">将并入栏目</span>
-            <span class="review-final-path">{{ approveFinalPath || '请选择最终分类' }}</span>
+            <span class="review-final-label">
+              {{ reviewIsTopic ? '将并入专题' : '将并入栏目' }}
+            </span>
+            <span class="review-final-path">
+              {{
+                reviewIsTopic
+                  ? approveTopicName
+                    ? `专题 / ${approveTopicName}`
+                    : '请选择最终专题'
+                  : approveFinalPath || '请选择最终分类'
+              }}
+            </span>
           </div>
         </template>
 
         <div v-else class="notice notice-info review-batch-note">
           <span>
-            批量通过会按每条投稿的期望分类分别并入对应栏目。若需要单独调整某条投稿的最终分类，请逐条审核。
+            批量通过会按每条投稿的期望分类或期望专题分别并入对应栏目或专题。若需要单独调整某条投稿的最终位置，请逐条审核。
           </span>
         </div>
       </template>

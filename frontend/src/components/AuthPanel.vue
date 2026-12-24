@@ -28,7 +28,7 @@ const fieldErrors = reactive({ nickname: '', account: '', code: '', agree: '' })
 const showAgreement = ref(false)
 const justRegistered = ref(false)
 
-const loginForm = reactive({ account: '', code: '' })
+const loginForm = reactive({ account: '', code: '', autoLogin: false })
 const registerForm = reactive({ nickname: '', account: '', code: '', agree: false })
 
 let timer = null
@@ -161,6 +161,7 @@ async function submitLogin() {
       account: activeForm.value.account,
       type: method.value,
       code: activeForm.value.code,
+      autoLogin: loginForm.autoLogin,
     })
     toast.success('登录成功，欢迎回来')
     emit('success', user)
@@ -366,6 +367,17 @@ onBeforeUnmount(stopCountdown)
         <p class="field-hint">演示环境：验证码输入任意 6 位数字即可通过。</p>
       </div>
 
+      <label v-if="isLogin" class="auto-login-field">
+        <input
+          id="auth-auto-login"
+          v-model="loginForm.autoLogin"
+          type="checkbox"
+          class="agree-checkbox"
+        />
+        <span>自动登录</span>
+        <span class="auto-login-hint">勾选后 7 天内免验证码自动登录</span>
+      </label>
+
       <template v-if="!isLogin">
         <div class="agree-field">
           <label class="agree-label">
@@ -382,7 +394,7 @@ onBeforeUnmount(stopCountdown)
           </button>
         </div>
         <div v-if="showAgreement" class="agreement-box">
-          本演示站仅将账号、收藏、投稿、订阅数据保存在当前浏览器的 localStorage 中，不会上传至服务器；清除浏览器本地数据后将无法恢复。请勿填写真实敏感信息。
+          本站会将账号、收藏、投稿、订阅数据保存在服务器数据库中，用于提供登录与个性化功能；请勿填写真实敏感信息。
         </div>
         <p v-if="fieldErrors.agree" class="field-error">{{ fieldErrors.agree }}</p>
       </template>
@@ -393,7 +405,7 @@ onBeforeUnmount(stopCountdown)
     </form>
 
     <div class="auth-mock-hint">
-      <strong>演示账号：</strong>管理员 <code>admin@example.com</code>；普通账号请先切换到「注册」创建，再使用任意 6 位数字验证码登录。
+      <strong>测试账号：</strong>管理员 <code>admin@example.com</code>；普通账号请先切换到「注册」创建，再使用任意 6 位数字验证码登录。
     </div>
   </div>
 </template>
@@ -543,6 +555,22 @@ onBeforeUnmount(stopCountdown)
   height: 15px;
   accent-color: var(--color-primary);
   cursor: pointer;
+}
+
+.auto-login-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auto-login-hint {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  opacity: 0.78;
 }
 
 .agreement-box {

@@ -31,7 +31,7 @@
     </div>
     <div class="container footer-bottom">
       <span>© 2024 PhD · 博士修行</span>
-      <span>前端 MVP · 数据由本地 mock 层提供，仅供学习与交流</span>
+      <span>前端 + Spring Boot 后端 · 仅供学习与交流</span>
     </div>
   </footer>
 </template>

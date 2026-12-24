@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api'
 import ArticleRow from '@/components/ArticleRow.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import Pagination from '@/components/Pagination.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
@@ -11,7 +12,7 @@ import { useAuthGate } from '@/composables/useAuth'
 import { useToast } from '@/composables/useToast'
 
 const route = useRoute()
-const { currentUser } = useAuth()
+const { currentUser, isAdmin } = useAuth()
 const { ensureAuth } = useAuthGate()
 const toast = useToast()
 
@@ -40,6 +41,15 @@ const subscription = ref({
 const subBusy = ref(false)
 
 const listTopRef = ref(null)
+
+const batchMode = ref(false)
+const selectedIds = ref([])
+const deleteConfirmOpen = ref(false)
+const deleteBusy = ref(false)
+const selectedCount = computed(() => selectedIds.value.length)
+const allPageSelected = computed(
+  () => articles.value.length > 0 && articles.value.every((article) => selectedIds.value.includes(article.id)),
+)
 
 const node = computed(() => info.value?.node || null)
 const leafIds = computed(() => info.value?.leafIds || [])
@@ -129,7 +139,65 @@ async function loadSubscription() {
   }
 }
 
+function toggleBatchMode() {
+  if (deleteBusy.value) return
+  batchMode.value = !batchMode.value
+  selectedIds.value = []
+  deleteConfirmOpen.value = false
+}
+
+function toggleSelect(id) {
+  if (!id) return
+  if (selectedIds.value.includes(id)) {
+    selectedIds.value = selectedIds.value.filter((item) => item !== id)
+  } else {
+    selectedIds.value = [...selectedIds.value, id]
+  }
+}
+
+function toggleSelectAllPage() {
+  const pageIds = articles.value.map((article) => article.id)
+  if (allPageSelected.value) {
+    selectedIds.value = selectedIds.value.filter((id) => !pageIds.includes(id))
+  } else {
+    selectedIds.value = [...new Set([...selectedIds.value, ...pageIds])]
+  }
+}
+
+function requestBatchDelete() {
+  if (selectedCount.value === 0 || deleteBusy.value) return
+  deleteConfirmOpen.value = true
+}
+
+async function confirmBatchDelete() {
+  if (selectedCount.value === 0 || deleteBusy.value) return
+  deleteBusy.value = true
+  try {
+    const result = await api.adminArticles.batchDelete(selectedIds.value)
+    const deletedCount = Number(result?.deletedCount || 0)
+    const failed = Array.isArray(result?.failed) ? result.failed : []
+    if (failed.length) {
+      toast.error(`已删除 ${deletedCount} 篇，${failed.length} 篇失败：${failed[0]?.message || '请稍后重试'}`)
+    } else {
+      toast.success(`已删除 ${deletedCount} 篇资源，可在编辑日志中 7 天内还原`)
+    }
+    deleteConfirmOpen.value = false
+    batchMode.value = false
+    selectedIds.value = []
+    const currentPage = page.value
+    await loadInfo()
+    if (info.value) await loadArticles(currentPage)
+  } catch (error) {
+    toast.error(error?.message || '批量删除失败，请稍后再试')
+  } finally {
+    deleteBusy.value = false
+  }
+}
+
 async function loadAll() {
+  batchMode.value = false
+  selectedIds.value = []
+  deleteConfirmOpen.value = false
   page.value = 1
   articles.value = []
   total.value = 0
@@ -269,6 +337,7 @@ onMounted(loadAll)
             </div>
           </div>
           <div class="cat-subscribe">
+            <div class="cat-actions">
             <button
               type="button"
               class="btn subscribe-btn"
@@ -285,6 +354,18 @@ onMounted(loadAll)
               </svg>
               {{ subBusy ? '处理中…' : subscribeLabel }}
             </button>
+            <button
+              v-if="isAdmin"
+              type="button"
+              class="btn batch-btn"
+              :class="batchMode ? 'btn-soft' : 'btn-ghost'"
+              :aria-pressed="batchMode"
+              :disabled="deleteBusy"
+              @click="toggleBatchMode"
+            >
+              {{ batchMode ? '退出批量管理' : '批量管理' }}
+            </button>
+            </div>
             <p class="sub-hint">{{ subscribeHint }}</p>
           </div>
         </header>
@@ -308,6 +389,29 @@ onMounted(loadAll)
         </section>
 
         <section ref="listTopRef" class="article-section">
+          <div v-if="batchMode" class="batch-bar">
+            <div class="batch-bar-left">
+              <strong>批量管理</strong>
+              <span>已选择 {{ selectedCount }} 篇（可跨页选择）</span>
+            </div>
+            <div class="batch-bar-actions">
+              <label class="batch-check">
+                <input type="checkbox" :checked="allPageSelected" @change="toggleSelectAllPage" />
+                全选本页
+              </label>
+              <button
+                type="button"
+                class="btn btn-sm btn-danger-solid"
+                :disabled="selectedCount === 0 || deleteBusy"
+                @click="requestBatchDelete"
+              >
+                删除所选{{ selectedCount ? `（${selectedCount}）` : '' }}
+              </button>
+              <button type="button" class="btn btn-sm btn-ghost" :disabled="deleteBusy" @click="toggleBatchMode">
+                取消
+              </button>
+            </div>
+          </div>
           <div class="article-head">
             <h2 class="section-title">文章列表</h2>
             <span v-if="total" class="article-head-count">共 {{ total }} 篇 · 第 {{ page }} / {{ totalPages }} 页</span>
@@ -339,6 +443,9 @@ onMounted(loadAll)
                   :key="article.id"
                   :article="article"
                   :index="(page - 1) * PAGE_SIZE + index + 1"
+                  :selectable="batchMode"
+                  :selected="selectedIds.includes(article.id)"
+                  @toggle-select="toggleSelect"
                 />
               </ul>
             </div>
@@ -347,6 +454,17 @@ onMounted(loadAll)
         </section>
       </template>
     </div>
+
+    <ConfirmDialog
+      :open="deleteConfirmOpen"
+      title="删除所选资源？"
+      :message="`将删除所选的 ${selectedCount} 篇资源，并从栏目、搜索与专题中隐藏。\n删除后 7 天内可在「编辑日志」中按还原路径找回，超过 7 天将彻底删除。`"
+      confirm-text="确认删除"
+      tone="danger"
+      :loading="deleteBusy"
+      @update:open="deleteConfirmOpen = $event"
+      @confirm="confirmBatchDelete"
+    />
   </div>
 </template>
 
@@ -451,11 +569,72 @@ onMounted(loadAll)
   flex-direction: column;
   align-items: flex-end;
   gap: 7px;
-  max-width: 280px;
+  max-width: 320px;
 }
 
-.subscribe-btn {
+.cat-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.subscribe-btn,
+.batch-btn {
   gap: 7px;
+}
+
+.batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.batch-bar-left {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+}
+
+.batch-bar-left strong {
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.batch-bar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.batch-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.batch-check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
 }
 
 .sub-hint {
@@ -590,6 +769,10 @@ onMounted(loadAll)
   .cat-subscribe {
     align-items: flex-start;
     max-width: none;
+  }
+
+  .cat-actions {
+    justify-content: flex-start;
   }
 
   .sub-hint {

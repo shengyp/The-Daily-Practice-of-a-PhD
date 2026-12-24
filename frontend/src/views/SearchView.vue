@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
-import CategoryBreadcrumb from '@/components/CategoryBreadcrumb.vue'
+import ArticleScope from '@/components/ArticleScope.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import HighlightText from '@/components/HighlightText.vue'
 import Pagination from '@/components/Pagination.vue'
@@ -173,12 +173,12 @@ onMounted(loadFacets)
     <div class="container">
       <header class="search-head">
         <h1 class="page-title">搜索文章</h1>
-        <p class="search-subtitle">在标题、栏目与投稿者中检索，找到此刻最需要的那一篇。</p>
+        <p class="search-subtitle">在标题、栏目、专题与投稿者中检索，找到此刻最需要的那一篇。</p>
       </header>
 
       <div class="notice notice-warning search-demo">
         <span aria-hidden="true">🧪</span>
-        <span><strong>演示检索</strong>，后端接入后替换。当前结果由浏览器内的本地 mock 数据过滤生成，用于演示交互形态。</span>
+        <span>检索由服务器执行，匹配标题、栏目路径、专题名称与投稿者显示名，支持词内最多跨 2 个字符的模糊匹配。</span>
       </div>
 
       <form class="search-box" role="search" @submit.prevent="submitSearch">
@@ -228,7 +228,7 @@ onMounted(loadFacets)
         </div>
         <div class="filter-item filter-sort">
           <label class="filter-label" for="filter-sort">排序</label>
-          <select id="filter-sort" class="select input-sm" disabled title="后端接入后支持更多排序方式">
+          <select id="filter-sort" class="select input-sm" disabled title="排序方式将在后续版本支持">
             <option>相关度优先（演示）</option>
           </select>
         </div>
@@ -284,7 +284,7 @@ onMounted(loadFacets)
           <div class="search-tips-icon" aria-hidden="true">🔎</div>
           <div>
             <h3>从哪开始？</h3>
-            <p>输入你关心的主题，或用上方筛选按大类、年份和来源域名缩小范围。关键词只匹配标题、栏目与投稿者，并支持跳过最多 2 个字的模糊检索（例如输入「你的」可找到「你是我的…」）。</p>
+            <p>输入你关心的主题，或用上方筛选按大类、年份和来源域名缩小范围。关键词匹配标题、栏目、专题与投稿者，并支持跳过最多 2 个字的模糊检索（例如输入「你的」可找到「你是我的…」）。</p>
           </div>
         </div>
       </div>
@@ -375,7 +375,7 @@ onMounted(loadFacets)
                       :submitter-anonymous="!!article.submitterAnonymous"
                       :submitter-clickable="!!article.submitterClickable"
                     />
-                    <CategoryBreadcrumb :nodes="article.categoryNodes" :node-id="article.nodeId" />
+                    <ArticleScope :article="article" />
                     <template v-if="article.extras && article.extras.length">
                       <a
                         v-for="(extra, extraIndex) in article.extras"
